@@ -14,7 +14,7 @@ Open `http://localhost:4173`. This is a static website; deploy the root director
 
 ## Customize
 
-- `content.js`: profile, project descriptions, project categories, contact email.
+- `content.js`: profile, project descriptions, project categories, contact email. Set a project's `category` to `digital`, `identity` or `editorial`; both its card and dialog use that single value.
 - `index.html`: page copy and section structure.
 - `style.css`: design tokens, layouts, responsive rules and reduced-motion support.
 - `app.js`: filters, project dialogs, menu, theme and contact interaction.

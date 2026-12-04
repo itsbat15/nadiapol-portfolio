@@ -46,6 +46,16 @@
 
   const filters = document.querySelectorAll('.filter');
   const projects = document.querySelectorAll('.project');
+  projects.forEach(card => {
+    const button = card.querySelector('[data-project]');
+    const project = content.projects[button.dataset.project];
+    if (!project) return;
+    card.dataset.category = project.category;
+    card.querySelector('h3').textContent = project.title;
+    card.querySelector('.project-info p').textContent = project.tagline;
+    card.querySelector('.project-info > span').textContent = `${content.categories[project.category] || project.category} / ${project.year}`;
+    button.setAttribute('aria-label', `Buka studi konsep ${project.title}, ${content.categories[project.category] || project.category}`);
+  });
   filters.forEach(filter => filter.addEventListener('click', () => {
     filters.forEach(button => {
       const selected = button === filter;
@@ -99,7 +109,7 @@
     document.querySelector('#project-summary').textContent = project.summary;
     const facts = document.querySelector('#project-facts');
     facts.replaceChildren();
-    [['BIDANG', project.category], ['TAHUN', project.year], ['STATUS', 'Eksplorasi konsep — bukan proyek klien']].forEach(([label, value]) => {
+    [['BIDANG', content.categories[project.category] || project.category], ['TAHUN', project.year], ['STATUS', 'Eksplorasi konsep — bukan proyek klien']].forEach(([label, value]) => {
       const fact = document.createElement('div');
       addText(fact, 'span', label);
       addText(fact, 'p', value);
