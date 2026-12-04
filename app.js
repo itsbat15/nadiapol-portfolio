@@ -153,8 +153,10 @@
       return;
     }
     const subject = encodeURIComponent(`Halo ${content.profile.name} — dari ${data.get('name')}`);
-    const body = encodeURIComponent(`${data.get('message')}\n\nDari: ${data.get('name')}\nEmail: ${data.get('email')}`);
-    window.location.href = `mailto:${encodeURIComponent(content.profile.email)}?subject=${subject}&body=${body}`;
+    const bodyText = `${data.get('message')}\n\nDari: ${data.get('name')}\nEmail: ${data.get('email')}`;
+    const body = encodeURIComponent(bodyText.replace(/\r\n|\r|\n/g, '\r\n'));
+    const recipient = encodeURIComponent(content.profile.email).replace('%40', '@');
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
     status.textContent = 'Aplikasi email diminta terbuka. Periksa dan kirim pesannya dari sana; situs ini tidak mengirim otomatis.';
   });
   document.querySelector('.preview-note button').addEventListener('click', () => {
