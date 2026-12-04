@@ -121,8 +121,12 @@
     parent.append(element);
     return element;
   }
-  document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => {
-    const project = content.projects[button.dataset.project];
+  function projectIdFromURL() {
+    const id = location.hash.startsWith('#project/') ? location.hash.slice(9) : '';
+    return Object.hasOwn(content.projects, id) ? id : null;
+  }
+  function renderProject(id) {
+    const project = content.projects[id];
     if (!project) return;
     document.querySelector('#project-title').textContent = project.title;
     document.querySelector('#project-summary').textContent = project.summary;
@@ -145,8 +149,30 @@
     project.deliverables.forEach(item => addText(list, 'li', item));
     body.append(list);
     addText(body, 'p', project.note, 'case-note');
-    showDialog(projectDialog, button);
+    if (!projectDialog.open) showDialog(projectDialog, document.querySelector(`[data-project="${id}"]`));
+  }
+  function syncProjectRoute() {
+    const id = projectIdFromURL();
+    if (id) renderProject(id);
+    else if (projectDialog.open) projectDialog.close();
+  }
+  document.querySelectorAll('[data-project]').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.pushState({ portfolioProject: true }, '', link.hash);
+    syncProjectRoute();
   }));
+  projectDialog.addEventListener('close', () => {
+    if (!projectIdFromURL()) return;
+    if (history.state?.portfolioProject) history.back();
+    else {
+      history.replaceState(null, '', '#work');
+      document.querySelector('#work').scrollIntoView({ behavior: 'instant' });
+    }
+  });
+  window.addEventListener('popstate', syncProjectRoute);
+  window.addEventListener('hashchange', syncProjectRoute);
+  syncProjectRoute();
 
   const contactOpen = document.querySelector('#contact-open');
   const form = document.querySelector('#contact-form');

@@ -21,6 +21,8 @@ Open `http://localhost:4173`. This is a static website; deploy the root director
 
 All project case studies are explicitly marked fictional concept work. The contact form is a transparent, non-sending demo until a real email is configured in `content.js`; configured contact opens the user's email client, not a backend submission.
 
+Project cards are shareable links (`#project/ruang`, `#project/sela`, `#project/titik`). Direct loads and refresh restore the corresponding dialog; browser Back and Forward follow the selected study.
+
 ## Design references
 
 - [Quang Dinh](https://www.quangdinh.im/): theatrical retro direction, expressive scale, scroll-led storytelling and playful movement.
