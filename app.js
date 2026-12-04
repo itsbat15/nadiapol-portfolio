@@ -3,13 +3,16 @@
   const content = window.portfolioContent;
   const menuButton = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('#navigation');
-  function closeMenu() {
+  function closeMenu(restoreFocus = true) {
+    const focusWasInMenu = navigation.contains(document.activeElement);
     navigation.classList.remove('open');
     menuButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && focusWasInMenu) menuButton.focus();
   }
   menuButton.addEventListener('click', () => {
     const isOpen = navigation.classList.toggle('open');
     menuButton.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) navigation.querySelector('a').focus();
   });
   navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
@@ -17,7 +20,7 @@
     if (!event.target.closest('.site-header')) closeMenu();
   });
   window.matchMedia('(min-width: 701px)').addEventListener('change', event => {
-    if (event.matches) closeMenu();
+    if (event.matches) closeMenu(false);
   });
 
   const themeButton = document.querySelector('.theme-toggle');
