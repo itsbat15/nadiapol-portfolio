@@ -28,6 +28,15 @@
 
   const themeButton = document.querySelector('.theme-toggle');
   const motionButton = document.querySelector('.motion-toggle');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function syncMotionPreference() {
+    motionButton.disabled = reducedMotion.matches;
+    motionButton.setAttribute('aria-label', reducedMotion.matches
+      ? 'Animasi dinonaktifkan sesuai pengaturan perangkat'
+      : document.body.classList.contains('motion-paused') ? 'Lanjutkan animasi' : 'Jeda animasi');
+  }
+  reducedMotion.addEventListener('change', syncMotionPreference);
+  syncMotionPreference();
   motionButton.addEventListener('click', () => {
     const paused = document.body.classList.toggle('motion-paused');
     motionButton.setAttribute('aria-pressed', String(paused));
