@@ -34,6 +34,13 @@
     motionButton.setAttribute('aria-label', paused ? 'Lanjutkan animasi' : 'Jeda animasi');
     motionButton.querySelector('span').textContent = paused ? '▷' : 'Ⅱ';
   });
+  // Only animate visible sections; avoid scroll handlers and offscreen rendering work.
+  if ('IntersectionObserver' in window) {
+    const motionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle('is-offscreen', !entry.isIntersecting));
+    });
+    document.querySelectorAll('.hero-art, .ticker, .contact').forEach(element => motionObserver.observe(element));
+  }
   function setTheme(theme) {
     document.body.dataset.theme = theme;
     themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
