@@ -1,6 +1,9 @@
 (() => {
   'use strict';
   const content = window.portfolioContent;
+  const greeting = document.querySelector('.hero-copy .eyebrow');
+  greeting.firstChild.textContent = `Halo, saya ${content.profile.name} `;
+  if (content.profile.role) document.querySelector('.hero-role').textContent = content.profile.role;
   const menuButton = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('#navigation');
   function closeMenu(restoreFocus = true) {
@@ -134,6 +137,11 @@
   const status = document.querySelector('#contact-status');
   const hasEmail = typeof content.profile.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.profile.email);
   if (hasEmail) {
+    contactOpen.firstChild.textContent = 'Sapa saya ';
+    const contactAvailability = document.querySelector('#contact-availability');
+    contactAvailability.replaceChildren();
+    const emailLink = addText(contactAvailability, 'a', content.profile.email);
+    emailLink.href = `mailto:${encodeURIComponent(content.profile.email).replace('%40', '@')}`;
     document.querySelector('#contact-help').textContent = 'Tulis ceritamu. Tombol di bawah akan membuka aplikasi email kamu; tidak mengirim otomatis.';
     document.querySelector('#contact-submit').firstChild.textContent = 'Buka aplikasi email ';
   }

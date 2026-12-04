@@ -1,6 +1,6 @@
 // Replace concept content with your real profile and work.
 window.portfolioContent = {
-  profile: { name: 'Nadiapol', email: null },
+  profile: { name: 'Nadiapol', role: null, email: null },
   categories: { digital: 'Digital design', identity: 'Brand identity', editorial: 'Editorial design' },
   projects: {
     ruang: {
