@@ -1,0 +1,150 @@
+(() => {
+  'use strict';
+  const content = window.portfolioContent;
+  const menuButton = document.querySelector('.menu-toggle');
+  const navigation = document.querySelector('#navigation');
+  function closeMenu() {
+    navigation.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  }
+  menuButton.addEventListener('click', () => {
+    const isOpen = navigation.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', String(isOpen));
+  });
+  navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.site-header')) closeMenu();
+  });
+  window.matchMedia('(min-width: 701px)').addEventListener('change', event => {
+    if (event.matches) closeMenu();
+  });
+
+  const themeButton = document.querySelector('.theme-toggle');
+  const motionButton = document.querySelector('.motion-toggle');
+  motionButton.addEventListener('click', () => {
+    const paused = document.body.classList.toggle('motion-paused');
+    motionButton.setAttribute('aria-pressed', String(paused));
+    motionButton.setAttribute('aria-label', paused ? 'Lanjutkan animasi' : 'Jeda animasi');
+    motionButton.querySelector('span').textContent = paused ? '▷' : 'Ⅱ';
+  });
+  function setTheme(theme) {
+    document.body.dataset.theme = theme;
+    themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+    themeButton.setAttribute('aria-label', theme === 'dark' ? 'Aktifkan tema terang' : 'Aktifkan tema gelap');
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#282620' : '#f7f0e4';
+  }
+  try { if (localStorage.getItem('portfolio-theme') === 'dark') setTheme('dark'); } catch { /* Storage can be disabled. */ }
+  themeButton.addEventListener('click', () => {
+    const theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(theme);
+    try { localStorage.setItem('portfolio-theme', theme); } catch { /* Theme still works without storage. */ }
+  });
+
+  const filters = document.querySelectorAll('.filter');
+  const projects = document.querySelectorAll('.project');
+  filters.forEach(filter => filter.addEventListener('click', () => {
+    filters.forEach(button => {
+      const selected = button === filter;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    let visible = 0;
+    projects.forEach(project => {
+      project.hidden = filter.dataset.filter !== 'all' && project.dataset.category !== filter.dataset.filter;
+      if (!project.hidden) visible++;
+    });
+    document.querySelector('#filter-status').textContent = `Menampilkan ${visible} karya.`;
+  }));
+
+  const projectDialog = document.querySelector('#project-dialog');
+  const contactDialog = document.querySelector('#contact-dialog');
+  let lastTrigger = null;
+  function showDialog(dialog, trigger) {
+    lastTrigger = trigger;
+    dialog.showModal();
+    document.body.classList.add('modal-open');
+    dialog.scrollTop = 0;
+  }
+  [projectDialog, contactDialog].forEach(dialog => {
+    dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      document.body.classList.remove('modal-open');
+      lastTrigger?.focus({ preventScroll: true });
+    });
+  });
+  projectDialog.setAttribute('aria-labelledby', 'project-title');
+  contactDialog.setAttribute('aria-labelledby', 'contact-dialog-title');
+  contactDialog.querySelector('h2').id = 'contact-dialog-title';
+  projectDialog.querySelector('.dialog-done').addEventListener('click', () => projectDialog.close());
+  function addText(parent, tag, text, className) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    parent.append(element);
+    return element;
+  }
+  document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => {
+    const project = content.projects[button.dataset.project];
+    if (!project) return;
+    document.querySelector('#project-title').textContent = project.title;
+    document.querySelector('#project-summary').textContent = project.summary;
+    const facts = document.querySelector('#project-facts');
+    facts.replaceChildren();
+    [['BIDANG', project.category], ['TAHUN', project.year], ['STATUS', 'Eksplorasi konsep — bukan proyek klien']].forEach(([label, value]) => {
+      const fact = document.createElement('div');
+      addText(fact, 'span', label);
+      addText(fact, 'p', value);
+      facts.append(fact);
+    });
+    const body = document.querySelector('#case-content');
+    body.replaceChildren();
+    addText(body, 'h3', 'Pertanyaan awal');
+    addText(body, 'p', project.challenge);
+    addText(body, 'h3', 'Arah eksplorasi');
+    addText(body, 'p', project.direction);
+    addText(body, 'h3', 'Lingkup konsep');
+    const list = document.createElement('ul');
+    project.deliverables.forEach(item => addText(list, 'li', item));
+    body.append(list);
+    addText(body, 'p', project.note, 'case-note');
+    showDialog(projectDialog, button);
+  }));
+
+  const contactOpen = document.querySelector('#contact-open');
+  const form = document.querySelector('#contact-form');
+  const status = document.querySelector('#contact-status');
+  const hasEmail = typeof content.profile.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.profile.email);
+  if (hasEmail) {
+    document.querySelector('#contact-help').textContent = 'Tulis ceritamu. Tombol di bawah akan membuka aplikasi email kamu; tidak mengirim otomatis.';
+    document.querySelector('#contact-submit').firstChild.textContent = 'Buka aplikasi email ';
+  }
+  contactOpen.addEventListener('click', () => {
+    status.textContent = '';
+    showDialog(contactDialog, contactOpen);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    if (!String(data.get('name')).trim() || !String(data.get('message')).trim()) {
+      status.textContent = 'Isi nama dan cerita kamu terlebih dahulu, bukan hanya spasi.';
+      return;
+    }
+    if (!hasEmail) {
+      status.textContent = 'Demo berhasil dicoba. Pesan tidak dikirim atau disimpan karena email pemilik belum diatur.';
+      return;
+    }
+    const subject = encodeURIComponent(`Halo ${content.profile.name} — dari ${data.get('name')}`);
+    const body = encodeURIComponent(`${data.get('message')}\n\nDari: ${data.get('name')}\nEmail: ${data.get('email')}`);
+    window.location.href = `mailto:${encodeURIComponent(content.profile.email)}?subject=${subject}&body=${body}`;
+    status.textContent = 'Aplikasi email diminta terbuka. Periksa dan kirim pesannya dari sana; situs ini tidak mengirim otomatis.';
+  });
+  document.querySelector('.preview-note button').addEventListener('click', () => {
+    document.querySelector('.preview-note').hidden = true;
+  });
+})();
