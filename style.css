@@ -14,6 +14,9 @@ dialog{border:1px solid var(--ink);background:var(--cream);color:var(--ink);padd
 @media(max-height:700px) and (min-width:601px){h1{font-size:min(12.9vw,21vh)}.hero-heading{top:19%}.tv-scene{inset:40% 0 8%}.stage-sticker{top:57%}.hero-eyebrow{font-size:8px}.hero-bottom>span{font-size:7px}}
 @media(max-height:700px){.tv-fallback{width:min(530px,65vw,57svh);padding:2.8svh;gap:2svh;border-width:1svh;border-radius:4svh;top:6%}.fallback-screen{min-width:0;border-width:1.2svh;padding:2svh;border-radius:3svh}.fallback-screen>span{font-size:6.2svh}.fallback-screen small{font-size:1.1svh;margin-top:1.5svh}.fallback-controls{font-size:4.5svh;padding-top:1svh}}
 
+/* Visibility must change synchronously so opening the menu can focus its first link. */
+#navigation{transition:opacity .25s,transform .25s}
+
 /* A short, non-WebGL screen gets a two-column poster, not overlapping layers. */
 @media(max-height:700px) and (min-width:601px){
   .intro:has(.tv-scene:not(.is-ready)) .hero-heading{top:30%;left:2%;width:50%}
