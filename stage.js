@@ -67,16 +67,6 @@ function initialize() {
   for (let i = 0; i < 8; i++) box(.42, .028, .03, .009, trim, 1.87, -.43 - i * .075, .86);
   box(.65, .09, .02, .015, trim, -.36, -1.39, .84);
   for (const x of [-1.65, 1.65]) box(.6, .25, .9, .07, dark, x, -1.69, -.1);
-  const antennaMaterial = new THREE.MeshStandardMaterial({ color: 0x695a48, roughness: .3, metalness: .8 });
-  for (const dir of [-1, 1]) {
-    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(.025, .035, 1.25, 8), antennaMaterial);
-    antenna.position.set(dir * .44, 2.03, -.2);
-    antenna.rotation.z = dir * -.65;
-    tv.add(antenna);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(.065, 12, 12), gold);
-    tip.position.set(dir * .82, 2.53, -.2);
-    tv.add(tip);
-  }
   const pointer = { x: 0, y: 0 };
   const pose = { progress: 0, x: 0, y: 0 };
   let progress = 0, frame = 0, visible = true, lastPaint = -1000, elapsed = 0, lastTime = 0;
