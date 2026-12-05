@@ -1,19 +1,20 @@
 (() => {
   'use strict';
   const content = window.portfolioContent;
-  const greeting = document.querySelector('.hero-copy .eyebrow');
-  greeting.firstChild.textContent = `Halo, saya ${content.profile.name} `;
-  if (content.profile.role) document.querySelector('.hero-role').textContent = content.profile.role;
+  document.querySelector('.about-copy .eyebrow').textContent = `HALO, SAYA ${content.profile.name.toUpperCase()}.`;
+  if (content.profile.role) document.querySelector('.placeholder-note').textContent = content.profile.role;
   const menuButton = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('#navigation');
   function closeMenu(restoreFocus = true) {
     const focusWasInMenu = navigation.contains(document.activeElement);
     navigation.classList.remove('open');
+    navigation.inert = true;
     menuButton.setAttribute('aria-expanded', 'false');
     if (restoreFocus && focusWasInMenu) menuButton.focus();
   }
   menuButton.addEventListener('click', () => {
     const isOpen = navigation.classList.toggle('open');
+    navigation.inert = !isOpen;
     menuButton.setAttribute('aria-expanded', String(isOpen));
     if (isOpen) navigation.querySelector('a').focus();
   });
@@ -22,15 +23,14 @@
   document.addEventListener('click', event => {
     if (!event.target.closest('.site-header')) closeMenu();
   });
-  window.matchMedia('(min-width: 701px)').addEventListener('change', event => {
-    if (event.matches) closeMenu(false);
-  });
-
-  const themeButton = document.querySelector('.theme-toggle');
   const motionButton = document.querySelector('.motion-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function syncMotionPreference() {
+    const paused = reducedMotion.matches || document.body.classList.contains('motion-paused');
     motionButton.disabled = reducedMotion.matches;
+    motionButton.setAttribute('aria-pressed', String(paused));
+    motionButton.querySelector('span').textContent = paused ? '▷' : 'Ⅱ';
+    motionButton.querySelector('.control-label').textContent = paused ? 'MOTION OFF' : 'MOTION ON';
     motionButton.setAttribute('aria-label', reducedMotion.matches
       ? 'Animasi dinonaktifkan sesuai pengaturan perangkat'
       : document.body.classList.contains('motion-paused') ? 'Lanjutkan animasi' : 'Jeda animasi');
@@ -38,30 +38,17 @@
   reducedMotion.addEventListener('change', syncMotionPreference);
   syncMotionPreference();
   motionButton.addEventListener('click', () => {
-    const paused = document.body.classList.toggle('motion-paused');
-    motionButton.setAttribute('aria-pressed', String(paused));
-    motionButton.setAttribute('aria-label', paused ? 'Lanjutkan animasi' : 'Jeda animasi');
-    motionButton.querySelector('span').textContent = paused ? '▷' : 'Ⅱ';
+    document.body.classList.toggle('motion-paused');
+    syncMotionPreference();
+    document.dispatchEvent(new Event('portfolio-motion'));
   });
   // Only animate visible sections; avoid scroll handlers and offscreen rendering work.
   if ('IntersectionObserver' in window) {
     const motionObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => entry.target.classList.toggle('is-offscreen', !entry.isIntersecting));
     });
-    document.querySelectorAll('.hero-art, .ticker, .contact').forEach(element => motionObserver.observe(element));
+    document.querySelectorAll('.ticker, .contact, .work-intro').forEach(element => motionObserver.observe(element));
   }
-  function setTheme(theme) {
-    document.body.dataset.theme = theme;
-    themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
-    themeButton.setAttribute('aria-label', theme === 'dark' ? 'Aktifkan tema terang' : 'Aktifkan tema gelap');
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#282620' : '#f7f0e4';
-  }
-  try { if (localStorage.getItem('portfolio-theme') === 'dark') setTheme('dark'); } catch { /* Storage can be disabled. */ }
-  themeButton.addEventListener('click', () => {
-    const theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
-    setTheme(theme);
-    try { localStorage.setItem('portfolio-theme', theme); } catch { /* Theme still works without storage. */ }
-  });
 
   const filters = document.querySelectorAll('.filter');
   const projects = document.querySelectorAll('.project');
