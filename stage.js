@@ -78,6 +78,7 @@ function initialize() {
     tv.add(tip);
   }
   const pointer = { x: 0, y: 0 };
+  const pose = { progress: 0, x: 0, y: 0 };
   let progress = 0, frame = 0, visible = true, lastPaint = -1000, elapsed = 0, lastTime = 0;
   const paused = () => reducedMotion.matches || document.body.classList.contains('motion-paused');
   function paint(time) {
@@ -121,14 +122,20 @@ function initialize() {
     if (!stopped) elapsed += lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
     lastTime = now;
     // Pausing motion freezes both the idle animation and scroll-driven camera.
-    const p = stopped ? 0 : progress;
-    tv.rotation.set(-.04 + (stopped ? 0 : Math.sin(elapsed * .55) * .018 + pointer.y * .035), -.19 + (stopped ? 0 : pointer.x * .10) + p * .45, -.045 + p * .13);
-    tv.position.y = -.12 + (stopped ? 0 : Math.sin(elapsed * .8) * .045) - p * .35;
+    if (!stopped) { pose.progress = progress; pose.x = pointer.x; pose.y = pointer.y; }
+    // A system reduced-motion change restores the simple static composition.
+    if (reducedMotion.matches) { pose.progress = 0; pose.x = 0; pose.y = 0; elapsed = 0; }
+    const p = pose.progress;
+    tv.rotation.set(-.04 + Math.sin(elapsed * .55) * .018 + pose.y * .035, -.19 + pose.x * .10 + p * .45, -.045 + p * .13);
+    tv.position.y = -.12 + Math.sin(elapsed * .8) * .045 - p * .35;
     tv.scale.setScalar(1 + p * 1.3);
     heading.style.transform = `translateY(${-p * 100}px) scale(${1 - p * .1})`;
     heading.style.opacity = String(Math.max(0, 1 - p * 2.4));
     sticker.style.opacity = String(Math.max(0, 1 - p * 3));
-    prompt.style.opacity = String(Math.max(0, 1 - p * 4));
+    const promptOpacity = Math.max(0, 1 - p * 4);
+    prompt.style.opacity = String(promptOpacity);
+    prompt.style.visibility = promptOpacity < .15 ? 'hidden' : 'visible';
+    prompt.inert = promptOpacity < .15;
     transition.style.opacity = String(Math.max(0, Math.min(1, (p - .58) / .25)));
     transition.style.transform = `translateY(${Math.max(0, 1 - (p - .58) / .25) * 30}px)`;
     if (now - lastPaint > 70 || stopped) { paint(elapsed); lastPaint = now; }
