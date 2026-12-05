@@ -1,40 +1,40 @@
-# Nadiapol — independent portfolio
+# Nadiapol — On My Own Frequency
 
-A first, original portfolio concept. Warm editorial typography meets playful retro motion. The project deliberately does not reuse the references' source code, images, logos, fonts, or copy.
+An original retro-broadcast portfolio concept: arched display typography, a procedural 3D CRT, scroll-led camera movement, and distinct orange, yellow, blue, and burgundy chapters. Inspired by the theatrical storytelling of [Quang Dinh](https://www.quangdinh.im/), not a copy of the site's code, assets, models, identity, or copy.
 
 ## Run
 
-Requires Python 3. No packages or build step needed.
+Requires Python 3; no installation or build step.
 
 ```sh
 python3 -m http.server 4173 --bind 0.0.0.0
 ```
 
-Open `http://localhost:4173`. This is a static website; deploy the root directory to any static hosting service.
+Open `http://localhost:4173`, or deploy the root directory to any static host. Use HTTP, not a `file://` URL, because the 3D scene uses ES modules.
 
 ## Customize
 
-- `content.js`: profile, project descriptions, project categories, contact email. Set a project's `category` to `digital`, `identity` or `editorial`; both its card and dialog use that single value.
-- `index.html`: page copy and section structure.
-- `style.css`: design tokens, layouts, responsive rules and reduced-motion support.
-- `app.js`: filters, project dialogs, menu, theme and contact interaction.
+- `content.js`: profile name, optional role and email, project categories and case-study content. Keep categories as `digital`, `identity`, or `editorial`.
+- `index.html`: hero lettering and other page copy, original CSS artwork and structure. If changing the name, also replace the hero's individual letter spans and accessible label.
+- `style.css`: local font, colors, layouts, motion, and responsive rules.
+- `app.js`: accessible menu, animation control, filters, project routes/dialogs, and contact interaction.
+- `stage.js`: Three.js CRT model built from geometry, original animated canvas screen, pointer tilt, and native-scroll camera. It does not intercept wheel or touch input.
 
-All project case studies are explicitly marked fictional concept work. The contact form is a transparent, non-sending demo until a real email is configured in `content.js`; configured contact opens the user's email client, not a backend submission.
+The projects and bio are marked **examples**, not professional claims. Contact is a non-sending, non-storing demo until a real email is configured in `content.js`. With an email, submission opens the visitor's email application, never a backend. There are no fake social links or awards.
 
-Project cards are shareable links (`#project/ruang`, `#project/sela`, `#project/titik`). Direct loads and refresh restore the corresponding dialog; browser Back and Forward follow the selected study.
+Project links (`#project/ruang`, `#project/sela`, `#project/titik`) support direct loads, refresh, Back and Forward. Native dialogs support Escape and restore focus.
 
-## Design references
+## Motion and resilience
 
-- [Quang Dinh](https://www.quangdinh.im/): theatrical retro direction, expressive scale, scroll-led storytelling and playful movement.
-- [Little Amps Coffee](https://littleampscoffee.com/): warm cream/brown palette, characterful serif, thin-rule editorial grids and approachable tone.
-
-Our implementation uses an original composition, SVG illustrations and content, with native scrolling and no loading gate or autoplay audio. These are design observations, not claims about the references' internal implementation.
+The hero uses one sticky WebGL canvas. Animation stops offscreen and in hidden tabs; pixel ratio is capped at 1.5 and screen-texture updates are capped below 15fps. The motion button freezes idle motion and the scroll-linked camera. Reduced-motion preference disables nonessential CSS and WebGL motion and unpins the hero. A complete CSS TV poster remains when WebGL or module loading is unavailable; all navigation, projects, and contact remain HTML.
 
 ## Checks
 
 ```sh
 node --check app.js
 node --check content.js
+node --input-type=module --check < stage.js
+git diff --check
 ```
 
-There are no dependencies, third-party tracking scripts, external fonts, or remotely hosted design assets.
+No package manager, runtime CDN, analytics, or remote design assets are needed. Vendored Three.js **0.160.1**, including `RoundedBoxGeometry.js` (its import points to the local module), is MIT licensed: `vendor/THREE-LICENSE.txt`. The local Anton typeface is SIL Open Font License: `assets/ANTON-LICENSE.txt`.
